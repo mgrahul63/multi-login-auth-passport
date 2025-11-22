@@ -1,0 +1,155 @@
+<%- include("layout/header") %>
+
+<main>
+  <section class="dashboard-container">
+    <h1>Welcome, <%= user.name %>!</h1>
+
+    <div class="user-card">
+      <div class="avatar-container">
+        <% if (user.avatar) { %>
+        <img
+          src="<%= user.avatar %>"
+          alt="Avatar"
+          class="user-avatar"
+          id="avatarPreview"
+          onclick="triggerUpload()"
+        />
+        <% } else { %>
+        <div
+          class="user-avatar placeholder"
+          id="avatarPreview"
+          onclick="triggerUpload()"
+        >
+          No Image
+        </div>
+        <% } %>
+
+        <!-- Hidden file input -->
+        <input
+          type="file"
+          id="avatarInput"
+          accept="image/*"
+          style="display: none"
+          onchange="uploadAvatar()"
+        />
+      </div>
+
+      <div class="user-info">
+        <p><strong>Name:</strong> <%= user.name %></p>
+        <p><strong>Email:</strong> <%= user.email %></p>
+        <p>
+          <strong>Email Verified:</strong> <%= user.emailVerified ? "Yes" : "No"
+          %>
+        </p>
+        <p>
+          <strong>Joined:</strong> <%= new
+          Date(user.createdAt).toLocaleDateString() %>
+        </p>
+      </div>
+    </div>
+  </section>
+</main>
+
+<%- include("layout/footer") %>
+
+<script>
+  function triggerUpload() {
+    document.getElementById("avatarInput").click();
+  }
+
+  async function uploadAvatar() {
+    const fileInput = document.getElementById("avatarInput");
+    const file = fileInput.files[0];
+    if (!file) return;
+
+    // Preview immediately
+    const reader = new FileReader();
+    reader.onload = function (e) {
+      const avatar = document.getElementById("avatarPreview");
+      if (avatar.tagName === "IMG") {
+        avatar.src = e.target.result;
+      } else {
+        avatar.innerText = "";
+        avatar.style.backgroundImage = `url(${e.target.result})`;
+        avatar.style.backgroundSize = "cover";
+        avatar.style.backgroundPosition = "center";
+      }
+    };
+    reader.readAsDataURL(file);
+
+    // Upload to server
+    const formData = new FormData();
+    formData.append("avatar", file);
+
+    try {
+      const res = await fetch("/profile/upload-avatar", {
+        method: "POST",
+        body: formData,
+      });
+
+      if (!res.ok) {
+        throw new Error("Upload failed");
+      }
+      console.log("Avatar updated successfully");
+    } catch (err) {
+      console.error(err);
+    }
+  }
+</script>
+
+<style>
+  .dashboard-container {
+    max-width: 800px;
+    margin: 40px auto;
+    padding: 0 20px;
+  }
+
+  .user-card {
+    display: flex;
+    align-items: center;
+    gap: 20px;
+    background: #f7f7f7;
+    padding: 20px;
+    border-radius: 10px;
+    box-shadow: 0 3px 8px rgba(0, 0, 0, 0.1);
+  }
+
+  .avatar-container {
+    cursor: pointer;
+  }
+
+  .user-avatar {
+    width: 100px;
+    height: 100px;
+    border-radius: 50%;
+    object-fit: cover;
+    border: 2px solid #ccc;
+  }
+
+  .user-avatar.placeholder {
+    display: flex;
+    align-items: center;
+    justify-content: center;
+    background: #ccc;
+    color: #fff;
+    font-weight: bold;
+    font-size: 0.9rem;
+  }
+
+  .user-info p {
+    margin: 5px 0;
+    font-size: 1rem;
+  }
+
+  @media (max-width: 600px) {
+    .user-card {
+      flex-direction: column;
+      text-align: center;
+    }
+
+    .user-avatar {
+      width: 80px;
+      height: 80px;
+    }
+  }
+</style>

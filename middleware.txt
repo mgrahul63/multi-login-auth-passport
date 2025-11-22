@@ -1,0 +1,149 @@
+========================================
+   EXPRESS MIDDLEWARE – COMPLETE GUIDE
+========================================
+
+1. Middleware আসলে কী?
+------------------------
+Middleware হলো এমন একটা ফাংশন যা একটি request সার্ভারে আসার পর,
+route handler এ পৌঁছানোর আগেই কিছু কাজ করে।
+
+Express request -> middleware -> middleware -> handler -> response
+
+Middleware request এবং response এর মধ্যে দাঁড়িয়ে কাজ করে।
+এটা চাইলে request modify করতে পারে, authentication চেক করতে পারে,
+log করতে পারে, session attach করতে পারে—অনেক কিছু।
+
+----------------------------------------
+2. Middleware কিভাবে কাজ করে?
+----------------------------------------
+প্রতিটি middleware তিনটি জিনিস পায়:
+(req, res, next)
+
+- req  = request object (client যা পাঠায়)
+- res  = response object (server যা পাঠায়)
+- next = function যা বলে দেয় "পরের middleware এ যাও"
+
+যদি middleware next() কল না করে, তাহলে request আটকে যায়।
+
+----------------------------------------
+3. Middleware কখন রান হয়?
+----------------------------------------
+যেই মুহূর্তে সার্ভারে কোনো request আসে, Express উপরের দিক থেকে
+নীচের দিকে declared middleware গুলো execute করতে শুরু করে।
+
+Flow:
+1) App-level middleware (app.use)
+2) Specific route-level middleware
+3) Route handler
+4) Error-handling middleware (যদি error ঘটে)
+
+----------------------------------------
+4. Middleware এর ধরণ
+----------------------------------------
+
+A) App-level middleware
+------------------------
+app.use(...) দিয়ে যে middleware লেখা হয় তা পুরো অ্যাপের জন্য চলে।
+সব route এর আগে এটি রান হয়।
+
+উদাহরণ:
+- session()
+- passport.initialize()
+- passport.session()
+- body-parser
+- cookie-parser
+
+B) Route-level middleware
+------------------------
+শুধু নির্দিষ্ট route এ request এলে রান হয়।
+
+C) Error-handling middleware
+----------------------------
+যখন কোনো middleware বা handler ভুল করে বা next(err) কল করে।
+
+D) Built-in middleware
+-----------------------
+Express এর default middleware:
+- express.json()
+- express.urlencoded()
+
+E) Third-party middleware
+--------------------------
+যেমন:
+- morgan (logging)
+- cors
+- helmet
+- express-session
+- passport
+
+----------------------------------------
+5. Middleware execution order
+----------------------------------------
+Middleware গুলো ঠিক সেই order এ রান হয় যেভাবে কোডে লিখেছ।
+
+Example order:
+1) app.use(session())
+2) app.use(passport.initialize())
+3) app.use(passport.session())
+4) app.get('/dashboard', routeHandler)
+
+Request এলে এই ক্রমেই সব execute হবে।
+
+----------------------------------------
+6. Session এবং Passport middleware কীভাবে কাজ করে?
+----------------------------------------
+
+session() middleware:
+- আগে request এ session তৈরি/restore করে
+- ফলে req.session available হয়
+
+passport.initialize():
+- passport কে activate করে
+- request এ req.login(), req.logout() দেয়
+
+passport.session():
+- session থেকে user restore করে
+- req.user set করে
+
+Route handler:
+- এখন handler req.user access করতে পারে
+
+----------------------------------------
+7. Middleware এর সাধারণ ব্যবহার
+----------------------------------------
+- Authentication check
+- Authorization (role based check)
+- Request logging
+- Rate limiting
+- Session handling
+- Error handling
+- Validation
+
+----------------------------------------
+8. Middleware না ডাকলে কী হয়?
+----------------------------------------
+যদি next() কল না করো:
+- Request আটকে যায়
+- Handler এ পৌঁছায় না
+- Server freeze মনে হবে
+
+----------------------------------------
+9. Middleware কীভাবে route protect করে?
+----------------------------------------
+Middleware route এর আগে বসে request verify করে,
+ঠিক হলে next(), না হলে error response দেয়।
+
+উদাহরণ:
+authMiddleware -> next() -> dashboard handler
+
+----------------------------------------
+10. সবচেয়ে গুরুত্বপূর্ণ নিয়ম
+----------------------------------------
+1) Declare order matters (উপরে যা থাকবে আগে চলবে)
+2) next() না ডাকলে কিছুই পরের দিকে যায় না
+3) App-level middleware সব request এ চলে
+4) Route-level middleware শুধু নির্দিষ্ট route এ
+
+----------------------------------------
+END
+========================================

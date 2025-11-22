@@ -1,0 +1,139 @@
+<%- include("layout/header") %>
+
+<main
+  style="
+    display: flex;
+    justify-content: center;
+    align-items: center;
+    min-height: 80vh;
+    background: #f5f6fa;
+    padding: 20px;
+  "
+>
+  <div
+    style="
+      background: white;
+      padding: 40px;
+      border-radius: 12px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+    "
+  >
+    <h1 style="text-align: center; margin-bottom: 30px; color: #333">Login</h1>
+
+    <form
+      action="/auth/login"
+      method="POST"
+      style="display: flex; flex-direction: column; gap: 15px"
+    >
+      <div>
+        <label
+          style="
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+          "
+          >Email</label
+        >
+        <input
+          type="text"
+          name="email"
+          required
+          style="
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+          "
+        />
+      </div>
+
+      <div>
+        <label
+          style="
+            display: block;
+            margin-bottom: 5px;
+            font-weight: 500;
+            color: #555;
+          "
+          >Password</label
+        >
+        <input
+          type="password"
+          name="password"
+          required
+          style="
+            width: 100%;
+            padding: 10px 12px;
+            border-radius: 6px;
+            border: 1px solid #ccc;
+            font-size: 14px;
+          "
+        />
+      </div>
+
+      <button
+        type="submit"
+        style="
+          padding: 12px;
+          background: #4caf50;
+          color: white;
+          border: none;
+          border-radius: 6px;
+          font-size: 16px;
+          cursor: pointer;
+          transition: 0.2s;
+        "
+      >
+        Login
+      </button>
+    </form>
+
+    <div style="text-align: center; margin-top: 20px">
+      <p style="color: #777; margin-bottom: 10px">Or login with:</p>
+      <a
+        href="/auth/google"
+        style="
+          margin-right: 10px;
+          display: inline-block;
+          padding: 10px 20px;
+          background: #db4437;
+          color: white;
+          border-radius: 6px;
+          text-decoration: none;
+          font-weight: 500;
+          transition: 0.2s;
+        "
+      >
+        Google
+      </a>
+      <a
+        href="/auth/github"
+        style="
+          display: inline-block;
+          padding: 10px 20px;
+          background: #333;
+          color: white;
+          border-radius: 6px;
+          text-decoration: none;
+          font-weight: 500;
+          transition: 0.2s;
+        "
+      >
+        Github
+      </a>
+    </div>
+
+    <p style="text-align: center; margin-top: 20px; color: #555">
+      Don't have an account?
+      <a href="/auth/register" style="color: #4caf50; text-decoration: none"
+        >Register</a
+      >
+    </p>
+  </div>
+</main>
+
+<%- include("layout/footer") %>

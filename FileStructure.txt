@@ -1,0 +1,135 @@
+It's me:
+File structure: only code releated
+1. root/server.js:
+    It import app.js
+
+2. App.js:
+    1. Global middleware set (session, passport, express.json(), express.urlencoded({ extended: true }), cors(), ("view engine", "ejs"), etc )
+    2. Routes:
+        app.use(commonPath, RoutesName): eikhane middleware use kora dorkar nai
+        example: 
+            app.use("/", viewRoutes);
+            app.use("/auth", authRoutes);
+            app.use("/user", userRoutes);
+
+3. Route/Anyroute.js:
+    1. router = Routes() declare from express
+    2. router.get( diffrentPathName, ( Anymiddleware(options)/config(options) ), controller/handler )
+        example: 
+            router.post("/login", loginUser.post);  -- pathname, controller
+            router.post("/register", registerUser.post);  -- pathname, controller
+
+            router.get("/google", passport.authenticate("google", { scope: ["email", "profile"] }));  -- pathname, config
+
+            router.get("/", (req, res) => res.render("index"));  -- pathname, handler
+            router.get("/dashboard", checkAuthenticated, (req, res) => res.render("dashboard"));  -- pathname, middleware, handler
+
+4. middleware/Anymiddleware.js:
+        It's a function that receive 3parameters (req, res, next).
+        now you can find any value from req, or return response by res either value or redirect login page, or return next route/config/handler by next() call.
+
+5. controllers/Anycontroller.js:
+    same as middleware.js file, receive 3 parameters (req, res, next), return any parameter.
+
+6. config/Anyconfig.js:
+    same as middleware.js file, but no receive parameters, return redirectPath or value. 
+
+7. handler:
+    receive 2 parameters (req, res)=> {}, you can find value from req and return res with value or valid message or redirect login page
+
+
+
+
+
+From Update(C):
+Project File Structure (Code-Related Only)
+
+1. root/server.js
+   - Entry point of the application.
+   - Imports app.js and starts the server.
+   - Example:
+     import app from "./app.js";
+     app.listen(PORT, () => console.log(`Server running on port ${PORT}`));
+
+2. app.js
+   - Main app configuration file.
+   - Sets up global middleware:
+       * express.json()
+       * express.urlencoded({ extended: true })
+       * cors()
+       * session() with store
+       * passport.initialize() / passport.session()
+       * app.set("view engine", "ejs")
+   - Registers routes:
+       app.use("/", viewRoutes);
+       app.use("/auth", authRoutes);
+       app.use("/user", userRoutes);
+   - Note: Do not apply route-specific middleware here.
+
+3. routes/AnyRoute.js
+   - Handles paths related to a feature.
+   - Create a router using Router() from Express.
+   - Attach route-specific middleware/config and controllers/handler.
+   - Example:
+       router.post("/login", loginUser.post); // Controller only
+       router.post("/register", registerUser.post); // Controller only
+       router.get("/google", passport.authenticate("google", { scope: ["email", "profile"] })); // Config
+       router.get("/", (req, res) => res.render("index")); // Simple handler
+       router.get("/dashboard", checkAuthenticated, (req, res) => res.render("dashboard")); // Middleware + handler
+
+4. middleware/AnyMiddleware.js
+   - Functions that receive (req, res, next)
+   - Can:
+       * Access request data (req)
+       * Perform checks/validation/authentication
+       * Return a response (res.send() / res.redirect())
+       * Call next() to pass control
+   - Example:
+       export const checkAuthenticated = (req, res, next) => {
+         if (req.isAuthenticated()) return next();
+         res.redirect("/login");
+       };
+
+5. controllers/AnyController.js
+   - Functions that receive (req, res, next)
+   - Contain business logic for routes
+   - Can interact with database/models
+   - Return response or call next()
+   - Example:
+       export const loginUser = {
+         post: async (req, res, next) => {
+           res.send("Login successful");
+         },
+       };
+
+6. config/AnyConfig.js
+   - Contains static configuration or helper values for routes
+   - Usually does not receive (req, res, next)
+   - Returns values or config objects
+   - Example:
+       export const googleStrategyConfig = {
+         clientID: process.env.GOOGLE_CLIENT_ID,
+         clientSecret: process.env.GOOGLE_CLIENT_SECRET,
+         callbackURL: "/auth/google/callback",
+       };
+
+7. handlers/AnyHandler.js
+   - Simple functions for route callbacks
+   - Receive (req, res)
+   - Can:
+       * Read request values
+       * Return responses
+       * Redirect or render views
+   - Example:
+       export const renderDashboard = (req, res) => {
+         res.render("dashboard", { user: req.user });
+       };
+
+Notes / Best Practices:
+   1. Keep app.js clean: only global middleware + route registration.
+   2. Route files handle route-specific middleware + controllers.
+   3. Middleware → reusable logic (auth, validation, logging)
+   4. Controllers → business logic / DB interactions
+   5. Handlers → simple route callbacks (rendering views or sending responses)
+   6. Config → constants, credentials, or strategy configs
+   7. Name files/folders clearly by feature (e.g., auth, user, dashboard)

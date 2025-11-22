@@ -1,0 +1,36 @@
+Session-based Authentication -- (cookie + session) both use at a time
+
+1. Cookie + Session
+
+   * Session: Server-side memory বা DB এ session store, যেটা user এর login state track করে
+   * Cookie: Client-side, browser automatically পাঠায় session ID, HttpOnly বা Secure flag দিয়ে security বাড়ানো যায়
+   * Together:
+
+     * User login → server session create → session ID cookie হিসেবে পাঠানো → browser auto-send → server validate → response
+
+2. Passport.js
+
+   Passport মূলত authentication middleware, কিন্তু নিজেই session বা cookie manage করে না।
+
+   Structure:
+
+   1. Main Library: Passport core + express-session
+
+      * passport → middleware, request এ attach করে req.user
+      * express-session → server-side session management, cookie দিয়ে client sync
+
+   2. Strategies: User authentication logic
+
+      * passport-local → username/password login
+      * passport-google-oauth20 → Google OAuth
+      * passport-facebook → Facebook OAuth
+      * অন্যান্য OAuth, SAML, JWT, etc.
+
+   Flow Example (Local strategy + session):
+   User login form → POST /login → passport-local strategy → verify credentials → success → express-session saves session → cookie sent → req.user available
+
+3. Extra Notes
+
+   * Passport strategies do authentication only. Session storage & cookie management express-session handle করে।
+   * OAuth strategies (Google/Facebook) integrate হলে, Passport callback function ব্যবহার করে user create/update করতে হয়।
+   * Stateless authentication (JWT/Bearer token) হলে Passport session + cookie optional; token verify করে API access দেওয়া হয়.

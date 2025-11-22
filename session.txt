@@ -1,0 +1,31 @@
+যখন প্রথমবার ইউজার লগইন করতে আসে তখন কুকিতে কিছু থাকে না, তাই সেশন তখন
+ডাটাবেস থেকে কিছু লোড করে না।
+
+pore request ti passport middleware chole jai login korar jonno
+যখন passport.js দিয়ে লগইন হয়:  
+1. user data -> database save hoi and oi user data return kore
+2. serializeUser function call hoye oi ইউজারের আইডি সেশনে সেভ করে।
+3. express-session সেই সেশনটি MongoDB te সেশন স্টোরে session-object baniye সেভ করে। ( jhokon first time session middleware run hoyecilo oitai abar run hoi )
+
+পরবর্তী যেকোনো রিকোয়েস্টে:
+1. session middleware আগে রান হয় (frist time jhokon middleware declare kora hoicilo oitai) 
+    a. প্রথমে দেখে ব্রাউজার কুকিতে session_id আছে কি না।
+    b. যদি থাকে, সেই session_id দিয়ে MongoDB সেশন স্টোরে কুয়েরি করে সেশন অবজেক্ট বের করে।
+    c. তারপর সেটি req.session এ অ্যাটাচ করে dei, next middleware run hoi (passport.session() middleware)
+
+2. তারপর passport.session middleware রান হলে:
+    a. passport দেখে - req.session.passport.user আছে কি না। 
+    b. থাকলে deserializeUser কল করে।
+    c. deserializeUser function call kore ইউজারের আইডি দিয়ে ডাটাবেজে কুয়েরি করে পূর্ণ ইউজার ডাটা বের করে req.user এ সেট করে।
+
+3. শেষে কন্ট্রোলার কন্ট্রোলার বা রাউট হ্যান্ডলার
+    a. req.user থেকে ইউজারের ডাটা ফ্রন্টএন্ডে পাঠাতে পারে।
+
+
+
+
+সংক্ষেপে পুরো ফ্লো (এক লাইনে):
+Login → serialize → session save → cookie set → next request → session load → deserialize → req.user attach → controller access
+
+
+
